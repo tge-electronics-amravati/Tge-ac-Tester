@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Inverter AC Tester Pro - TGE</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #0d1117; color: #e6edf3; margin: 0; padding: 12px; }
+  .header { background: linear-gradient(135deg, #1f6feb, #0969da); padding: 14px; border-radius: 10px; text-align: center; margin-bottom: 12px; }
+  .header h2 { margin: 0; font-size: 18px; color: #fff; }
+  .header p { margin: 4px 0 0; font-size: 12px; color: #dbeafe; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  .card h3 { margin: 0 0 10px; font-size: 15px; color: #58a6ff; border-bottom: 1px solid #30363d; padding-bottom: 6px; }
+  .row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  input, select { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #30363d; background: #0d1117; color: #fff; font-size: 14px; box-sizing: border-box; }
+  button { padding: 10px 14px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; width: 100%; }
+  .btn-primary { background: #238636; color: #fff; }
+  .btn-blue { background: #1f6feb; color: #fff; }
+  .btn-red { background: #da3633; color: #fff; }
+  .btn-orange { background: #d29922; color: #000; }
+  .mode-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+  .mode-btn { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #30363d; background: #161b22; color: #8b949e; font-weight: bold; }
+  .mode-btn.active { background: #1f6feb; color: #fff; border-color: #58a6ff; }
+  .uvw-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; margin: 12px 0; }
+  .led-box { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 10px; }
+  .led { width: 32px; height: 32px; border-radius: 50%; margin: 0 auto 6px; background: #30363d; box-shadow: inset 0 0 6px #000; transition: 0.2s; }
+  .led.on { background: #2ea043; box-shadow: 0 0 14px #2ea043; }
+  .led.off { background: #f85149; box-shadow: 0 0 8px #f85149; }
+  .status { font-size: 13px; padding: 8px; border-radius: 6px; background: #0d1117; border: 1px solid #30363d; margin-top: 8px; text-align: center; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h2>⚡ Smart Inverter AC Tester Pro</h2>
+  <p>The Gadget Electronics Repairing Services (TGE)</p>
+</div>
+
+<div class="mode-bar">
+  <button id="btnOnline" class="mode-btn active" onclick="setMode('online')">🌐 Online (Hotspot + Data)</button>
+  <button id="btnOffline" class="mode-btn" onclick="setMode('offline')">📶 Offline (192.168.4.1)</button>
+</div>
+
+<div class="card">
+  <h3>🔑 Box Pairing (I.D. &amp; 4-Digit Pass.)</h3>
+  <div class="row">
+    <input type="text" id="boxId" placeholder="Enter Box I.D. (e.g. TGE-4821)">
+    <input type="password" id="boxPass" maxlength="4" placeholder="Enter 4-Digit I.D. Pass.">
+  </div>
+  <button class="btn-blue" onclick="savePairing()">💾 Save &amp; Lock My Box</button>
+  <div id="pairStatus" class="status">Status: Not Paired</div>
+</div>
+
+<div class="card">
+  <h3>📡 1. Communication Signal Sender</h3>
+  <button class="btn-primary" style="margin-bottom:8px;" onclick="sendCmd('BUILTIN_1')">▶ 1. Voltas / Midea / Carrier / Lloyd / Megmeet</button>
+  <button class="btn-primary" style="margin-bottom:8px;" onclick="sendCmd('BUILTIN_2')">▶ 2. Samsung Digital Inverter</button>
+  <button class="btn-primary" style="margin-bottom:8px;" onclick="sendCmd('BUILTIN_3')">▶ 3. LG Dual Inverter</button>
+  <button class="btn-red" onclick="sendCmd('STOP')">⏹ STOP SIGNAL</button>
+</div>
+
+<div class="card">
+  <h3>🏢 2. 18 Brands Cloud &amp; Chip Database</h3>
+  <select id="brandSelect" onchange="loadModels()">
+    <option value="Voltas">Voltas</option>
+    <option value="LG">LG</option>
+    <option value="Samsung">Samsung</option>
+    <option value="Daikin">Daikin</option>
+    <option value="BlueStar">Blue Star</option>
+    <option value="Carrier">Carrier</option>
+    <option value="Lloyd">Lloyd</option>
+    <option value="Godrej">Godrej</option>
+    <option value="Haier">Haier</option>
+    <option value="Hitachi">Hitachi</option>
+    <option value="Panasonic">Panasonic</option>
+    <option value="Whirlpool">Whirlpool</option>
+    <option value="Onida">Onida</option>
+    <option value="IFB">IFB</option>
+    <option value="Mitsubishi">Mitsubishi</option>
+    <option value="OGeneral">O General</option>
+    <option value="Toshiba">Toshiba</option>
+    <option value="Hisense">Hisense</option>
+  </select>
+  <div style="margin-top:8px;" class="row">
+    <select id="modelSelect"><option value="">-- Select Saved Model --</option></select>
+  </div>
+  <div class="row">
+    <button class="btn-blue" onclick="playSavedModel()">▶ RUN SELECTED MODEL</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>🔍 3. Check Communication &amp; Save</h3>
+  <input type="text" id="newModelName" placeholder="New Model Name (e.g. Voltas 1.5T R32)" style="margin-bottom:8px;">
+  <button class="btn-orange" onclick="checkAndSave()">⚡ CHECK COMMUNICATION &amp; SAVE</button>
+  <div id="commStatus" class="status">Ready to scan &amp; save signal...</div>
+</div>
+
+<div class="card">
+  <h3>🔄 4. Permanent UVW 6-LED Latch Analyzer</h3>
+  <div class="uvw-grid">
+    <div class="led-box"><div id="led_up" class="led"></div><b>U+</b></div>
+    <div class="led-box"><div id="led_vp" class="led"></div><b>V+</b></div>
+    <div class="led-box"><div id="led_wp" class="led"></div><b>W+</b></div>
+    <div class="led-box"><div id="led_un" class="led"></div><b>U-</b></div>
+    <div class="led-box"><div id="led_vn" class="led"></div><b>V-</b></div>
+    <div class="led-box"><div id="led_wn" class="led"></div><b>W-</b></div>
+  </div>
+  <button class="btn-red" onclick="resetUVW()">🔄 RESET UVW LEDs</button>
+</div>
+
+<script>
+const FB_URL = "https://inverter-ac-outdoor-pcb-tester-default-rtdb.firebaseio.com";
+let currentMode = "online";
+
+window.onload = function() {
+  const savedId = localStorage.getItem("tge_box_id") || "";
+  const savedPass = localStorage.getItem("tge_box_pass") || "";
+  document.getElementById("boxId").value = savedId;
+  document.getElementById("boxPass").value = savedPass;
+  if(savedId && savedPass) {
+    document.getElementById("pairStatus").innerText = "Paired Box: " + savedId + " (Locked)";
+  }
+  loadModels();
+  setInterval(pollStatus, 1500);
+};
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById("btnOnline").className = mode === "online" ? "mode-btn active" : "mode-btn";
+  document.getElementById("btnOffline").className = mode === "offline" ? "mode-btn active" : "mode-btn";
+  if(mode === "offline") {
+    window.location.href = "http://192.168.4.1";
+  }
+}
+
+function savePairing() {
+  const id = document.getElementById("boxId").value.trim().toUpperCase();
+  const pass = document.getElementById("boxPass").value.trim();
+  if(!id || pass.length !== 4) {
+    alert("Please enter valid Box I.D. and 4-Digit Pass.");
+    return;
+  }
+  localStorage.setItem("tge_box_id", id);
+  localStorage.setItem("tge_box_pass", pass);
+  document.getElementById("pairStatus").innerText = "Paired Box: " + id + " (Locked)";
+  alert("Box Paired Successfully!");
+}
+
+function getAuthPath() {
+  const id = localStorage.getItem("tge_box_id");
+  const pass = localStorage.getItem("tge_box_pass");
+  if(!id || !pass) {
+    alert("First enter Box I.D. and 4-Digit Pass above!");
+    return null;
+  }
+  return FB_URL + "/devices/" + encodeURIComponent(id) + "_" + encodeURIComponent(pass);
+}
+
+function sendCmd(cmd) {
+  const base = getAuthPath();
+  if(!base) return;
+  fetch(base + "/cmd.json", {
+    method: "PUT",
+    body: JSON.stringify({ action: cmd, ts: Date.now() })
+  }).then(() => {
+    document.getElementById("commStatus").innerText = "Sent Command: " + cmd;
+  }).catch(() => {
+    document.getElementById("commStatus").innerText = "Network Error! Check Internet.";
+  });
+}
+
+function checkAndSave() {
+  const base = getAuthPath();
+  if(!base) return;
+  const brand = document.getElementById("brandSelect").value;
+  const model = document.getElementById("newModelName").value.trim() || ("Model_" + Math.floor(Math.random()*1000));
+  fetch(base + "/cmd.json", {
+    method: "PUT",
+    body: JSON.stringify({ action: "SCAN_SAVE", brand: brand, model: model, ts: Date.now() })
+  }).then(() => {
+    document.getElementById("commStatus").innerText = "Scanning & Saving to " + brand + " -> " + model + "...";
+    setTimeout(loadModels, 4000);
+  });
+}
+
+function loadModels() {
+  const brand = document.getElementById("brandSelect").value;
+  fetch(FB_URL + "/signals/" + encodeURIComponent(brand) + ".json")
+    .then(r => r.json())
+    .then(data => {
+      const sel = document.getElementById("modelSelect");
+      sel.innerHTML = '<option value="">-- Select Saved Model --</option>';
+      if(data) {
+        Object.keys(data).forEach(k => {
+          const opt = document.createElement("option");
+          opt.value = k;
+          opt.textContent = k;
+          sel.appendChild(opt);
+        });
+      }
+    });
+}
+
+function playSavedModel() {
+  const base = getAuthPath();
+  if(!base) return;
+  const brand = document.getElementById("brandSelect").value;
+  const model = document.getElementById("modelSelect").value;
+  if(!model) { alert("Select a saved model first!"); return; }
+  fetch(base + "/cmd.json", {
+    method: "PUT",
+    body: JSON.stringify({ action: "PLAY_CLOUD", brand: brand, model: model, ts: Date.now() })
+  }).then(() => {
+    document.getElementById("commStatus").innerText = "Running: " + brand + " - " + model;
+  });
+}
+
+function resetUVW() {
+  const base = getAuthPath();
+  if(!base) return;
+  fetch(base + "/cmd.json", {
+    method: "PUT",
+    body: JSON.stringify({ action: "RESET_UVW", ts: Date.now() })
+  });
+  ["up","vp","wp","un","vn","wn"].forEach(p => {
+    document.getElementById("led_" + p).className = "led";
+  });
+}
+
+function pollStatus() {
+  const base = getAuthPath();
+  if(!base) return;
+  fetch(base + "/status.json")
+    .then(r => r.json())
+    .then(st => {
+      if(!st) return;
+      if(st.msg) document.getElementById("commStatus").innerText = st.msg;
+      if(st.uvw) {
+        const map = { up: st.uvw.up, vp: st.uvw.vp, wp: st.uvw.wp, un: st.uvw.un, vn: st.uvw.vn, wn: st.uvw.wn };
+        Object.keys(map).forEach(k => {
+          const el = document.getElementById("led_" + k);
+          if(map[k] === 1) el.className = "led on";
+          else if(map[k] === 0 && st.uvw.active) el.className = "led off";
+        });
+      }
+    }).catch(() => {});
+}
+</script>
+</body>
+</html>
