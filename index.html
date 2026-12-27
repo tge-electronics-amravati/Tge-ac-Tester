@@ -11,8 +11,8 @@
   .header p { margin: 4px 0 0; font-size: 12px; color: #94a3b8; }
   .card { background: #142238; padding: 14px; border-radius: 10px; border: 1px solid #1e3a5f; margin-bottom: 12px; }
   .row { display: flex; gap: 8px; margin-bottom: 8px; }
-  select, button { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; font-size: 14px; box-sizing: border-box; }
-  select { background: #0f172a; color: #fff; }
+  input, select, button { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; font-size: 14px; box-sizing: border-box; }
+  input, select { background: #0f172a; color: #fff; }
   button { background: #0284c7; color: #fff; font-weight: bold; border: none; cursor: pointer; }
   button.green { background: #16a34a; }
   button.red { background: #dc2626; }
@@ -33,12 +33,16 @@
 </div>
 
 <div class="card">
-  <div class="row" style="margin-bottom:0;">
+  <div class="row">
     <button id="btnOnline" class="green" onclick="autoDiscoverAndSync()">🌐 Online</button>
     <button id="btnOffline" class="gray" onclick="window.location.href='http://192.168.4.1'">📶 Offline</button>
     <button id="btnRefresh" class="orange" onclick="forceRefresh()">🔄 Refresh</button>
   </div>
-  <div class="status" id="pairStatus">🔍 Searching your Box automatically...</div>
+  <div class="row" id="passBox" style="margin-top:8px;">
+    <input type="text" id="boxPass" placeholder="4-Digit I.D. Pass. (One-Time Only)">
+    <button style="width:45%;" onclick="savePassOnce()">🔑 Save</button>
+  </div>
+  <div class="status" id="pairStatus">🔍 Connecting to Box...</div>
 </div>
 
 <div class="card">
@@ -101,30 +105,39 @@
 const FB_HOST = "inverter-ac-outdoor-pcb-tester-default-rtdb";
 const FB_URL = "https://" + FB_HOST + ".firebaseio.com";
 let activeBoxId = "";
-let autoPass = "";
+let savedPass = localStorage.getItem("tge_box_pass") || "";
 
 window.onload = function() {
+  if (savedPass.length === 4) {
+    document.getElementById("passBox").style.display = "none";
+  }
   autoDiscoverAndSync();
   setInterval(autoDiscoverAndSync, 1500);
 };
 
+function savePassOnce() {
+  const p = document.getElementById("boxPass").value.trim();
+  if (p.length !== 4) {
+    alert("कृपया बरोबर ४-अंकी I.D. Pass. टाका!");
+    return;
+  }
+  savedPass = p;
+  localStorage.setItem("tge_box_pass", p);
+  document.getElementById("passBox").style.display = "none";
+  alert("पासवर्ड कायमचा सेव्ह झाला! आता कधीही टाकावा लागणार नाही.");
+}
+
 function forceRefresh() {
-  document.getElementById("pairStatus").innerText = "🔄 Refreshing App & Box...";
-  localStorage.clear();
+  document.getElementById("pairStatus").innerText = "🔄 Refreshing...";
   autoDiscoverAndSync();
-  setTimeout(function() {
-    window.location.reload();
-  }, 400);
+  setTimeout(function() { window.location.reload(); }, 400);
 }
 
 function autoDiscoverAndSync() {
   fetch(FB_URL + "/devices.json?t=" + Date.now())
     .then(r => r.json())
     .then(allDevices => {
-      if (!allDevices) {
-        document.getElementById("pairStatus").innerText = "⚠️ No Box Found in Firebase";
-        return;
-      }
+      if (!allDevices) return;
       let foundId = "";
       for (const boxKey in allDevices) {
         if (allDevices[boxKey] && allDevices[boxKey].status && allDevices[boxKey].status.online) {
@@ -132,13 +145,9 @@ function autoDiscoverAndSync() {
           break;
         }
       }
-      if (!foundId) {
-        foundId = Object.keys(allDevices)[0] || "";
-      }
+      if (!foundId) foundId = Object.keys(allDevices)[0] || "";
       activeBoxId = foundId;
       const root = allDevices[activeBoxId] || {};
-      if (root.pass) autoPass = root.pass;
-      if (root.status && root.status.pass) autoPass = root.status.pass;
       const st = root.status || {};
       document.getElementById("pairStatus").innerText = (st.online ? "🟢 AUTO-CONNECTED: " : "🔴 BOX OFFLINE: ") + activeBoxId;
       document.getElementById("u_p").className = st.up ? "led on" : "led";
@@ -147,9 +156,6 @@ function autoDiscoverAndSync() {
       document.getElementById("v_m").className = st.vm ? "led on" : "led";
       document.getElementById("w_p").className = st.wp ? "led on" : "led";
       document.getElementById("w_m").className = st.wm ? "led on" : "led";
-    })
-    .catch(err => {
-      document.getElementById("pairStatus").innerText = "⚠️ Error: " + err.message;
     });
 }
 
@@ -158,14 +164,19 @@ function sendCmd(action, num) {
     alert("कृपया आधी मोबाईल Hotspot आणि बॉक्स चालू करा!");
     return;
   }
+  if (savedPass.length !== 4) {
+    document.getElementById("passBox").style.display = "flex";
+    alert("कृपया एकदाच तुमचा ४-अंकी I.D. Pass. टाकून Save दाबा!");
+    return;
+  }
   const brand = document.getElementById("brandSelect").value;
-  const payload = { action: action, cmd: action, id: num, pass: autoPass, brand: brand, ts: Date.now() };
+  const payload = { action: action, cmd: action, id: num, pass: savedPass, brand: brand, ts: Date.now() };
   fetch(FB_URL + "/devices/" + activeBoxId + "/cmd.json", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   })
-  .then(() => { document.getElementById("pairStatus").innerText = "🟢 Sent to " + activeBoxId + ": " + action; });
+  .then(() => { document.getElementById("pairStatus").innerText = "🟢 Sent (" + activeBoxId + "): " + action; });
 }
 </script>
 </body>
