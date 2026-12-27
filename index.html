@@ -101,7 +101,8 @@
 </div>
 
 <script>
-const FB_URL = "https://firebaseio.com";
+const FB_HOST = "inverter-ac-outdoor-pcb-tester-default-rtdb";
+const FB_URL = "https://" + FB_HOST + ".firebaseio.com";
 
 window.onload = function() {
   const savedId = localStorage.getItem("tge_box_id") || "";
