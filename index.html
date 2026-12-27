@@ -11,8 +11,8 @@
   .header p { margin: 4px 0 0; font-size: 12px; color: #94a3b8; }
   .card { background: #142238; padding: 14px; border-radius: 10px; border: 1px solid #1e3a5f; margin-bottom: 12px; }
   .row { display: flex; gap: 8px; margin-bottom: 8px; }
-  input, select, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; font-size: 14px; box-sizing: border-box; }
-  input, select { background: #0f172a; color: #fff; }
+  select, button { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; font-size: 14px; box-sizing: border-box; }
+  select { background: #0f172a; color: #fff; }
   button { background: #0284c7; color: #fff; font-weight: bold; border: none; cursor: pointer; }
   button.green { background: #16a34a; }
   button.red { background: #dc2626; }
@@ -21,7 +21,7 @@
   .led-box { background: #0f172a; padding: 10px; border-radius: 8px; border: 1px solid #334155; }
   .led { width: 26px; height: 26px; border-radius: 50%; margin: 0 auto 6px; background: #ef4444; box-shadow: 0 0 8px #ef4444; }
   .led.on { background: #22c55e; box-shadow: 0 0 12px #22c55e; }
-  .status { font-size: 13px; color: #facc15; text-align: center; margin-top: 6px; }
+  .status { font-size: 14px; color: #4ade80; text-align: center; margin-top: 8px; font-weight: bold; background: #0f172a; padding: 8px; border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -32,16 +32,11 @@
 </div>
 
 <div class="card">
-  <div class="row">
-    <button id="btnOnline" class="green">🌐 Online (Hotspot)</button>
-    <button id="btnOffline" class="gray" onclick="window.location.href='http://192.168.4.1'">📶 Offline (192.168.4.1)</button>
+  <div class="row" style="margin-bottom:0;">
+    <button id="btnOnline" class="green">🌐 Online (Auto-Connected)</button>
+    <button id="btnOffline" class="gray" onclick="window.location.href='http://192.168.4.1'">📶 Offline Setup</button>
   </div>
-  <div class="row">
-    <input type="text" id="boxId" placeholder="Box I.D. (e.g. TGE-93273)">
-    <input type="password" id="boxPass" placeholder="4-Digit I.D. Pass.">
-  </div>
-  <button onclick="savePair()">🔑 Connect & Save My Box</button>
-  <div class="status" id="pairStatus">Not Connected</div>
+  <div class="status" id="pairStatus">🔍 Searching your Box automatically...</div>
 </div>
 
 <div class="card">
@@ -55,7 +50,7 @@
   <div class="row">
     <button class="green" onclick="sendCmd('BUILTIN_3', 3)">▶ 3. LG Inverter</button>
   </div>
-  <div class="row">
+  <div class="row" style="margin-bottom:0;">
     <button class="red" onclick="sendCmd('STOP', 0)">⏹ STOP SIGNAL</button>
   </div>
 </div>
@@ -82,7 +77,7 @@
     <option value="Toshiba">Toshiba</option>
     <option value="Other">Other Brand</option>
   </select>
-  <div class="row" style="margin-top:8px;">
+  <div class="row" style="margin-top:8px;margin-bottom:0;">
     <button onclick="sendCmd('CHECK_SAVE', 99)">📡 Check Communication & Save</button>
   </div>
 </div>
@@ -103,65 +98,66 @@
 <script>
 const FB_HOST = "inverter-ac-outdoor-pcb-tester-default-rtdb";
 const FB_URL = "https://" + FB_HOST + ".firebaseio.com";
+let activeBoxId = localStorage.getItem("tge_box_id") || "";
+let autoPass = "";
 
 window.onload = function() {
-  const savedId = localStorage.getItem("tge_box_id") || "";
-  const savedPass = localStorage.getItem("tge_box_pass") || "";
-  document.getElementById("boxId").value = savedId;
-  document.getElementById("boxPass").value = savedPass;
-  if (savedId && savedPass) {
-    document.getElementById("pairStatus").innerText = "Paired Box: " + savedId;
-    setInterval(pollStatus, 1000);
-  }
+  autoDiscoverAndSync();
+  setInterval(autoDiscoverAndSync, 1000);
 };
 
-function savePair() {
-  const id = document.getElementById("boxId").value.trim();
-  const pass = document.getElementById("boxPass").value.trim();
-  if (!id || pass.length !== 4) {
-    alert("कृपया बरोबर Box I.D. आणि ४-अंकी I.D. Pass. टाका!");
-    return;
-  }
-  localStorage.setItem("tge_box_id", id);
-  localStorage.setItem("tge_box_pass", pass);
-  document.getElementById("pairStatus").innerText = "Paired Box: " + id;
-  alert("Box I.D. कायमचा सेव्ह झाला!");
-  setInterval(pollStatus, 1000);
+function autoDiscoverAndSync() {
+  fetch(`${FB_URL}/devices.json`)
+    .then(r => r.json())
+    .then(allDevices => {
+      if (!allDevices) {
+        document.getElementById("pairStatus").innerText = "⚠️ No Box Online Yet";
+        return;
+      }
+      // जर आधी सेव्ह नसेल किंवा ऑनलाईन बॉक्स सापडला तर आपोआप निवडा
+      if (!activeBoxId || !allDevices[activeBoxId]) {
+        for (const boxKey in allDevices) {
+          if (allDevices[boxKey] && allDevices[boxKey].status && allDevices[boxKey].status.online) {
+            activeBoxId = boxKey;
+            localStorage.setItem("tge_box_id", activeBoxId);
+            break;
+          }
+        }
+      }
+      if (!activeBoxId || !allDevices[activeBoxId]) {
+        document.getElementById("pairStatus").innerText = "🔍 Turn ON Hotspot & Box Power...";
+        return;
+      }
+      const root = allDevices[activeBoxId];
+      if (root.pass) autoPass = root.pass;
+      if (root.status && root.status.pass) autoPass = root.status.pass;
+      const st = root.status || {};
+      document.getElementById("pairStatus").innerText = (st.online ? "🟢 AUTO-CONNECTED: " : "🔴 BOX OFFLINE: ") + activeBoxId;
+      document.getElementById("u_p").className = st.up ? "led on" : "led";
+      document.getElementById("u_m").className = st.um ? "led on" : "led";
+      document.getElementById("v_p").className = st.vp ? "led on" : "led";
+      document.getElementById("v_m").className = st.vm ? "led on" : "led";
+      document.getElementById("w_p").className = st.wp ? "led on" : "led";
+      document.getElementById("w_m").className = st.wm ? "led on" : "led";
+    })
+    .catch(() => {
+      document.getElementById("pairStatus").innerText = "⚠️ Checking Internet...";
+    });
 }
 
 function sendCmd(action, num) {
-  const id = localStorage.getItem("tge_box_id");
-  const pass = localStorage.getItem("tge_box_pass");
-  const brand = document.getElementById("brandSelect").value;
-  if (!id || !pass) {
-    alert("आधी तुमचा Box I.D. आणि ४-अंकी Pass. सेव्ह करा!");
+  if (!activeBoxId) {
+    alert("कृपया आधी मोबाईल Hotspot आणि बॉक्स चालू करा!");
     return;
   }
-  const payload = { action: action, cmd: action, id: num, pass: pass, brand: brand, ts: Date.now() };
-  fetch(`${FB_URL}/devices/${id}/cmd.json`, {
+  const brand = document.getElementById("brandSelect").value;
+  const payload = { action: action, cmd: action, id: num, pass: autoPass, brand: brand, ts: Date.now() };
+  fetch(`${FB_URL}/devices/${activeBoxId}/cmd.json`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   })
-  .then(() => { document.getElementById("pairStatus").innerText = "Sent: " + action; })
-  .catch(() => { document.getElementById("pairStatus").innerText = "Network Error!"; });
-}
-
-function pollStatus() {
-  const id = localStorage.getItem("tge_box_id");
-  if (!id) return;
-  fetch(`${FB_URL}/devices/${id}/status.json`)
-    .then(r => r.json())
-    .then(data => {
-      if (!data) return;
-      document.getElementById("pairStatus").innerText = (data.online ? "🟢 ONLINE: " : "🔴 OFFLINE: ") + id + (data.ip ? " (" + data.ip + ")" : "");
-      document.getElementById("u_p").className = data.up ? "led on" : "led";
-      document.getElementById("u_m").className = data.um ? "led on" : "led";
-      document.getElementById("v_p").className = data.vp ? "led on" : "led";
-      document.getElementById("v_m").className = data.vm ? "led on" : "led";
-      document.getElementById("w_p").className = data.wp ? "led on" : "led";
-      document.getElementById("w_m").className = data.wm ? "led on" : "led";
-    });
+  .then(() => { document.getElementById("pairStatus").innerText = "🟢 Sent to " + activeBoxId + ": " + action; });
 }
 </script>
 </body>
