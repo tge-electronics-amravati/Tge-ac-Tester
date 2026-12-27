@@ -17,6 +17,7 @@
   button.green { background: #16a34a; }
   button.red { background: #dc2626; }
   button.gray { background: #475569; }
+  button.orange { background: #d97706; }
   .uvw-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; margin: 12px 0; }
   .led-box { background: #0f172a; padding: 10px; border-radius: 8px; border: 1px solid #334155; }
   .led { width: 26px; height: 26px; border-radius: 50%; margin: 0 auto 6px; background: #ef4444; box-shadow: 0 0 8px #ef4444; }
@@ -33,8 +34,9 @@
 
 <div class="card">
   <div class="row" style="margin-bottom:0;">
-    <button id="btnOnline" class="green">🌐 Online (Auto-Connected)</button>
-    <button id="btnOffline" class="gray" onclick="window.location.href='http://192.168.4.1'">📶 Offline Setup</button>
+    <button id="btnOnline" class="green" onclick="autoDiscoverAndSync()">🌐 Online</button>
+    <button id="btnOffline" class="gray" onclick="window.location.href='http://192.168.4.1'">📶 Offline</button>
+    <button id="btnRefresh" class="orange" onclick="forceRefresh()">🔄 Refresh</button>
   </div>
   <div class="status" id="pairStatus">🔍 Searching your Box automatically...</div>
 </div>
@@ -98,37 +100,43 @@
 <script>
 const FB_HOST = "inverter-ac-outdoor-pcb-tester-default-rtdb";
 const FB_URL = "https://" + FB_HOST + ".firebaseio.com";
-let activeBoxId = localStorage.getItem("tge_box_id") || "";
+let activeBoxId = "";
 let autoPass = "";
 
 window.onload = function() {
   autoDiscoverAndSync();
-  setInterval(autoDiscoverAndSync, 1000);
+  setInterval(autoDiscoverAndSync, 1500);
 };
 
+function forceRefresh() {
+  document.getElementById("pairStatus").innerText = "🔄 Refreshing App & Box...";
+  localStorage.clear();
+  autoDiscoverAndSync();
+  setTimeout(function() {
+    window.location.reload();
+  }, 400);
+}
+
 function autoDiscoverAndSync() {
-  fetch(`${FB_URL}/devices.json`)
+  fetch(FB_URL + "/devices.json?t=" + Date.now())
     .then(r => r.json())
     .then(allDevices => {
       if (!allDevices) {
-        document.getElementById("pairStatus").innerText = "⚠️ No Box Online Yet";
+        document.getElementById("pairStatus").innerText = "⚠️ No Box Found in Firebase";
         return;
       }
-      // जर आधी सेव्ह नसेल किंवा ऑनलाईन बॉक्स सापडला तर आपोआप निवडा
-      if (!activeBoxId || !allDevices[activeBoxId]) {
-        for (const boxKey in allDevices) {
-          if (allDevices[boxKey] && allDevices[boxKey].status && allDevices[boxKey].status.online) {
-            activeBoxId = boxKey;
-            localStorage.setItem("tge_box_id", activeBoxId);
-            break;
-          }
+      let foundId = "";
+      for (const boxKey in allDevices) {
+        if (allDevices[boxKey] && allDevices[boxKey].status && allDevices[boxKey].status.online) {
+          foundId = boxKey;
+          break;
         }
       }
-      if (!activeBoxId || !allDevices[activeBoxId]) {
-        document.getElementById("pairStatus").innerText = "🔍 Turn ON Hotspot & Box Power...";
-        return;
+      if (!foundId) {
+        foundId = Object.keys(allDevices)[0] || "";
       }
-      const root = allDevices[activeBoxId];
+      activeBoxId = foundId;
+      const root = allDevices[activeBoxId] || {};
       if (root.pass) autoPass = root.pass;
       if (root.status && root.status.pass) autoPass = root.status.pass;
       const st = root.status || {};
@@ -140,8 +148,8 @@ function autoDiscoverAndSync() {
       document.getElementById("w_p").className = st.wp ? "led on" : "led";
       document.getElementById("w_m").className = st.wm ? "led on" : "led";
     })
-    .catch(() => {
-      document.getElementById("pairStatus").innerText = "⚠️ Checking Internet...";
+    .catch(err => {
+      document.getElementById("pairStatus").innerText = "⚠️ Error: " + err.message;
     });
 }
 
@@ -152,7 +160,7 @@ function sendCmd(action, num) {
   }
   const brand = document.getElementById("brandSelect").value;
   const payload = { action: action, cmd: action, id: num, pass: autoPass, brand: brand, ts: Date.now() };
-  fetch(`${FB_URL}/devices/${activeBoxId}/cmd.json`, {
+  fetch(FB_URL + "/devices/" + activeBoxId + "/cmd.json", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
