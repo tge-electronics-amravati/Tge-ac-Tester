@@ -5,113 +5,473 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Smart Inverter AC Tester Pro - TGE</title>
 <style>
-  body { font-family: sans-serif; background: #0b1320; color: #fff; margin: 0; padding: 12px; }
-  .header { text-align: center; background: #142238; padding: 12px; border-radius: 10px; border: 1px solid #2b4c7e; margin-bottom: 12px; }
-  .header h2 { margin: 0; font-size: 18px; color: #38bdf8; }
-  .header p { margin: 4px 0 0; font-size: 12px; color: #94a3b8; }
-  .card { background: #142238; padding: 14px; border-radius: 10px; border: 1px solid #1e3a5f; margin-bottom: 12px; }
-  .row { display: flex; gap: 8px; margin-bottom: 8px; }
-  select, button { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; font-size: 14px; box-sizing: border-box; }
-  select { background: #0f172a; color: #fff; }
-  button { background: #0284c7; color: #fff; font-weight: bold; border: none; cursor: pointer; }
-  button.green { background: #16a34a; }
-  button.red { background: #dc2626; }
-  button.gray { background: #475569; }
-  button.orange { background: #d97706; }
-  .uvw-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; margin: 12px 0; }
-  .led-box { background: #0f172a; padding: 10px; border-radius: 8px; border: 1px solid #334155; }
-  .led { width: 26px; height: 26px; border-radius: 50%; margin: 0 auto 6px; background: #ef4444; box-shadow: 0 0 8px #ef4444; }
-  .led.on { background: #22c55e; box-shadow: 0 0 12px #22c55e; }
-  .status { font-size: 14px; color: #4ade80; text-align: center; margin-top: 8px; font-weight: bold; background: #0f172a; padding: 8px; border-radius: 8px; }
-  .model-item { background: #0f172a; padding: 10px; border-radius: 8px; margin-top: 6px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #334155; }
-  .model-item button { width: auto; padding: 6px 14px; background: #16a34a; }
+  :root {
+    --bg: #060b14;
+    --card: #0f172a;
+    --card-border: #1e293b;
+    --accent: #0ea5e9;
+    --green: #10b981;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); margin: 0; padding: 10px 10px 76px; }
+  
+  /* Header */
+  .pro-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    border: 1px solid #38bdf8;
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 6px 20px rgba(14, 165, 233, 0.25);
+    margin-bottom: 10px;
+  }
+  .tge-logo-svg { width: 52px; height: 52px; flex-shrink: 0; }
+  .header-info h1 { margin: 0; font-size: 16px; color: #fff; letter-spacing: 0.4px; }
+  .header-info p { margin: 2px 0 0; font-size: 11px; color: #bae6fd; }
+
+  /* Connection Bar */
+  .conn-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .btn-row { display: flex; gap: 6px; }
+  .top-action {
+    flex: 1; padding: 9px 6px; border: none; border-radius: 8px;
+    font-weight: bold; font-size: 12px; color: #fff; cursor: pointer;
+  }
+  .bg-green { background: var(--green); }
+  .bg-slate { background: #334155; }
+  .bg-amber { background: var(--amber); color: #000; }
+  .bg-red { background: var(--red); }
+  .bg-blue { background: #0284c7; }
+  
+  .status-pill {
+    margin-top: 8px; background: #020617; border: 1px solid #1e293b;
+    padding: 7px 10px; border-radius: 8px; font-size: 12px;
+    font-weight: bold; color: #34d399; text-align: center;
+  }
+
+  /* Section Card */
+  .panel {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 12px; padding: 12px; margin-bottom: 10px;
+  }
+  .panel-title {
+    margin: 0 0 10px; font-size: 14px; color: #38bdf8;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  /* 18 Brand Logo Grid */
+  .brand-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .brand-card {
+    background: #1e293b; border: 1.5px solid #334155; border-radius: 10px;
+    padding: 8px 4px; text-align: center; cursor: pointer; transition: 0.15s;
+  }
+  .brand-card.active {
+    background: #0c4a6e; border-color: #38bdf8;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+  }
+  .brand-badge {
+    width: 34px; height: 34px; border-radius: 50%; margin: 0 auto 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 12px; color: #fff; letter-spacing: 0.5px;
+  }
+  .brand-name { font-size: 11px; font-weight: bold; color: #f1f5f9; }
+
+  /* Model List Items */
+  .model-card {
+    background: #020617; border: 1px solid #334155; border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .model-meta h4 { margin: 0; font-size: 13px; color: #fff; }
+  .model-meta span { font-size: 11px; color: #38bdf8; }
+  .run-btn {
+    background: var(--green); color: #fff; border: none; border-radius: 8px;
+    padding: 8px 14px; font-weight: bold; font-size: 12px; cursor: pointer;
+  }
+  .stop-big {
+    width: 100%; padding: 12px; background: var(--red); color: #fff;
+    border: none; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer;
+  }
+
+  /* Circular UVW Meter */
+  .uvw-dial {
+    position: relative; width: 240px; height: 240px; border-radius: 50%;
+    border: 3px dashed #0ea5e9; margin: 14px auto; background: #020617;
+    box-shadow: inset 0 0 25px rgba(14, 165, 233, 0.15);
+  }
+  .led-dot {
+    position: absolute; width: 46px; height: 46px; border-radius: 50%;
+    background: #1e293b; border: 2px solid #475569;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 13px; color: #94a3b8;
+    transform: translate(-50%, -50%);
+  }
+  .led-dot.on {
+    background: #10b981; border-color: #a7f3d0; color: #022c22;
+    box-shadow: 0 0 18px #10b981;
+  }
+  .p-up { top: 14%; left: 50%; }
+  .p-vp { top: 32%; left: 83%; }
+  .p-wp { top: 68%; left: 83%; }
+  .p-um { top: 86%; left: 50%; }
+  .p-vm { top: 68%; left: 17%; }
+  .p-wm { top: 32%; left: 17%; }
+  .dial-center {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    text-align: center; font-size: 12px; font-weight: bold; color: #38bdf8; width: 110px;
+  }
+
+  /* Error Code Finder */
+  .search-input, .select-box {
+    width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155;
+    background: #020617; color: #fff; font-size: 13px; margin-bottom: 8px;
+  }
+  .err-item {
+    background: #020617; border-left: 4px solid var(--amber); border-radius: 8px;
+    padding: 10px; margin-bottom: 8px; border-top: 1px solid #1e293b;
+    border-right: 1px solid #1e293b; border-bottom: 1px solid #1e293b;
+  }
+  .err-code-tag {
+    display: inline-block; background: var(--amber); color: #000;
+    font-weight: 900; padding: 2px 8px; border-radius: 5px; font-size: 12px; margin-bottom: 4px;
+  }
+  .err-desc { font-size: 13px; font-weight: bold; color: #fff; margin: 3px 0; }
+  .err-fix { font-size: 12px; color: #34d399; margin: 0; }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 62px;
+    background: #0f172a; border-top: 1px solid #334155;
+    display: flex; z-index: 999;
+  }
+  .nav-btn {
+    flex: 1; background: none; border: none; color: #94a3b8;
+    font-size: 11px; font-weight: bold; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 3px; cursor: pointer;
+  }
+  .nav-btn.active { color: #38bdf8; background: rgba(14, 165, 233, 0.1); border-top: 3px solid #38bdf8; }
+  .nav-icon { font-size: 18px; }
 </style>
 </head>
 <body>
 
-<div class="header">
-  <h2>⚡ Smart Inverter AC Tester Pro</h2>
-  <p>The Gadget Electronics Repairing Services (TGE) - Amravati</p>
-</div>
-
-<div class="card">
-  <div class="row" style="margin-bottom:0;">
-    <button id="btnOnline" class="green" onclick="autoDiscoverAndSync()">🌐 Online</button>
-    <button id="btnOffline" class="gray" onclick="window.location.href='http://192.168.4.1'">📶 Offline</button>
-    <button id="btnRefresh" class="orange" onclick="forceRefresh()">🔄 Refresh</button>
-  </div>
-  <div class="status" id="pairStatus">🔍 Searching your Box automatically...</div>
-</div>
-
-<div class="card">
-  <h3 style="margin-top:0;font-size:15px;color:#38bdf8;">1. Built-In Inverter AC Protocols</h3>
-  <div class="row">
-    <button class="green" onclick="sendExactCmd('BUILTIN1')">▶ 1. Voltas / Midea / Carrier / Lloyd</button>
-  </div>
-  <div class="row">
-    <button class="green" onclick="sendExactCmd('BUILTIN2')">▶ 2. Samsung Digital Inverter</button>
-  </div>
-  <div class="row">
-    <button class="green" onclick="sendExactCmd('BUILTIN3')">▶ 3. LG Inverter</button>
-  </div>
-  <div class="row" style="margin-bottom:0;">
-    <button class="red" onclick="sendExactCmd('STOP')">⏹ STOP SIGNAL</button>
+<!-- PREMIUM TGE HEADER -->
+<div class="pro-header">
+  <svg class="tge-logo-svg" viewBox="0 0 100 100">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#38bdf8"/>
+        <stop offset="100%" stop-color="#2563eb"/>
+      </linearGradient>
+    </defs>
+    <rect x="4" y="4" width="92" height="92" rx="22" fill="#020617" stroke="url(#g1)" stroke-width="5"/>
+    <path d="M18 32 H44 M31 32 V70" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+    <path d="M68 35 A16 16 0 1 0 68 65 H56 V52 H68" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="82" cy="24" r="4" fill="#10b981"/>
+  </svg>
+  <div class="header-info">
+    <h1>Smart Inverter AC Tester Pro</h1>
+    <p>The Gadget Electronics Repairing Services (TGE) • Amravati</p>
   </div>
 </div>
 
-<div class="card">
-  <h3 style="margin-top:0;font-size:15px;color:#38bdf8;">2. Saved Cloud Models (18 Companies)</h3>
-  <select id="brandSelect" onchange="loadCloudModels()">
-    <option value="Voltas">Voltas</option>
-    <option value="LG">LG</option>
-    <option value="Samsung">Samsung</option>
-    <option value="Daikin">Daikin</option>
-    <option value="Hitachi">Hitachi</option>
-    <option value="Blue Star">Blue Star</option>
-    <option value="Lloyd">Lloyd</option>
-    <option value="Godrej">Godrej</option>
-    <option value="Carrier">Carrier</option>
-    <option value="Haier">Haier</option>
-    <option value="O General">O General</option>
-    <option value="Panasonic">Panasonic</option>
-    <option value="Whirlpool">Whirlpool</option>
-    <option value="Onida">Onida</option>
-    <option value="Toshiba">Toshiba</option>
-    <option value="Mitsubishi">Mitsubishi</option>
-    <option value="IFB">IFB</option>
-    <option value="Other">Other</option>
-  </select>
-  <div id="cloudModelList"><p style="font-size:12px;color:#94a3b8;margin-bottom:0;">Select brand to view saved models...</p></div>
+<!-- CONNECTION BAR -->
+<div class="conn-card">
+  <div class="btn-row">
+    <button class="top-action bg-green" onclick="autoDiscoverAndSync()">🌐 Online</button>
+    <button class="top-action bg-slate" onclick="window.location.href='http://192.168.4.1'">📶 Offline</button>
+    <button class="top-action bg-amber" onclick="forceRefresh()">🔄 Refresh</button>
+  </div>
+  <div class="status-pill" id="pairStatus">🔍 Connecting to Box...</div>
 </div>
 
-<div class="card">
-  <h3 style="margin-top:0;font-size:15px;color:#38bdf8;">3. Permanent UVW 6-LED Analyzer</h3>
-  <div class="uvw-grid">
-    <div class="led-box"><div class="led" id="u_p"></div>U+</div>
-    <div class="led-box"><div class="led" id="v_p"></div>V+</div>
-    <div class="led-box"><div class="led" id="w_p"></div>W+</div>
-    <div class="led-box"><div class="led" id="u_m"></div>U-</div>
-    <div class="led-box"><div class="led" id="v_m"></div>V-</div>
-    <div class="led-box"><div class="led" id="w_m"></div>W-</div>
+<!-- TAB 1: BRAND & MODEL SIGNALS -->
+<div id="tabSignals">
+  <div class="panel">
+    <div class="panel-title">
+      <span>1. Select AC Company (18 Brands)</span>
+      <span id="selectedBrandTag" style="color:#34d399;font-size:12px;">Voltas</span>
+    </div>
+    <div class="brand-grid" id="brandGrid"></div>
   </div>
-  <button class="red" onclick="sendExactCmd('UVW_RESET')">🔄 RESET UVW LEDs</button>
+
+  <div class="panel">
+    <div class="panel-title">
+      <span id="modelHeaderTitle">2. Voltas Models & Signals</span>
+    </div>
+    <div id="modelSignalsContainer"></div>
+    <button class="stop-big" onclick="sendExactCmd('STOP')">⏹ STOP ALL SIGNALS</button>
+  </div>
+</div>
+
+<!-- TAB 2: CIRCULAR UVW 6-LED METER -->
+<div id="tabUvw" style="display:none;">
+  <div class="panel">
+    <div class="panel-title"><span>🔄 Permanent UVW 6-LED Analyzer</span></div>
+    <p style="font-size:12px;color:#94a3b8;margin:0 0 6px;">आउटडोअर PCB चे U, V, W पिन जोडा (१ सेकंदाचा पल्सही लॉक राहील):</p>
+    <div class="uvw-dial">
+      <div class="led-dot p-up" id="u_p">U+</div>
+      <div class="led-dot p-vp" id="v_p">V+</div>
+      <div class="led-dot p-wp" id="w_p">W+</div>
+      <div class="led-dot p-um" id="u_m">U-</div>
+      <div class="led-dot p-vm" id="v_m">V-</div>
+      <div class="led-dot p-wm" id="w_m">W-</div>
+      <div class="dial-center" id="uvwCenter">WAITING FOR UVW...</div>
+    </div>
+    <button class="stop-big" style="background:#d97706;" onclick="sendExactCmd('UVW_RESET')">🔄 RESET UVW LEDs</button>
+  </div>
+</div>
+
+<!-- TAB 3: MODEL-WISE AC ERROR CODES -->
+<div id="tabErrors" style="display:none;">
+  <div class="panel">
+    <div class="panel-title"><span>🔍 AC Error Code & LED Blink Finder</span></div>
+    <select class="select-box" id="errBrandSelect" onchange="renderErrorCodes()"></select>
+    <input type="text" class="search-input" id="errSearchInput" onkeyup="renderErrorCodes()" placeholder="कोड किंवा ब्लिंक शोधा (उदा: E1, E6, CH05, 2 Blink, Sensor)...">
+    <div id="errorListContainer"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="navSignals" onclick="switchTab('Signals')">
+    <span class="nav-icon">📡</span><span>AC Signals</span>
+  </button>
+  <button class="nav-btn" id="navUvw" onclick="switchTab('Uvw')">
+    <span class="nav-icon">🔄</span><span>UVW 6-LED</span>
+  </button>
+  <button class="nav-btn" id="navErrors" onclick="switchTab('Errors')">
+    <span class="nav-icon">🔍</span><span>Error Codes</span>
+  </button>
 </div>
 
 <script>
 const FB_HOST = "inverter-ac-outdoor-pcb-tester-default-rtdb";
 const FB_URL = "https://" + FB_HOST + ".firebaseio.com";
 let activeBoxId = "";
+let currentBrand = "Voltas";
+
+// 18 Brands with Custom Colors, Short Badges & Built-In Model Protocols
+const BRANDS = [
+  { name: "Voltas", code: "VOL", color: "#0284c7", models: [
+    { title: "Voltas Inverter Split (R32 / R410A)", sub: "Built-In Protocol #1", cmd: "BUILTIN1" },
+    { title: "Voltas Adjustable / Maha-Adjustable", sub: "Midea-Core Protocol", cmd: "BUILTIN1" }
+  ]},
+  { name: "LG", code: "LG", color: "#dc2626", models: [
+    { title: "LG Inverter (1st Gen / Single Rotary)", sub: "Built-In Protocol #3", cmd: "BUILTIN3" },
+    { title: "LG Dual Inverter (R32 Series)", sub: "LG Standard Pulse", cmd: "BUILTIN3" }
+  ]},
+  { name: "Samsung", code: "SAM", color: "#1d4ed8", models: [
+    { title: "Samsung Digital Inverter (Split)", sub: "Built-In Protocol #2", cmd: "BUILTIN2" },
+    { title: "Samsung Convertible 5-in-1", sub: "Digital Pulse", cmd: "BUILTIN2" }
+  ]},
+  { name: "Daikin", code: "DAI", color: "#0369a1", models: [
+    { title: "Daikin FTKF / FTKM R32 Inverter", sub: "Standard Comm Loop", cmd: "BUILTIN1" }
+  ]},
+  { name: "Blue Star", code: "BLU", color: "#1e40af", models: [
+    { title: "Blue Star Inverter Split (R32)", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+  ]},
+  { name: "Lloyd", code: "LLY", color: "#0f766e", models: [
+    { title: "Lloyd Heavy Duty Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+  ]},
+  { name: "Carrier", code: "CAR", color: "#1d4ed8", models: [
+    { title: "Carrier Flexicool Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+  ]},
+  { name: "Godrej", code: "GOD", color: "#be185d", models: [
+    { title: "Godrej 5-in-1 Convertible Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+  ]},
+  { name: "Haier", code: "HAI", color: "#b91c1c", models: [
+    { title: "Haier Kinouchi / Triple Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+  ]},
+  { name: "Hitachi", code: "HIT", color: "#991b1b", models: [
+    { title: "Hitachi Kashikoi / Yoshi Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+  ]},
+  { name: "O General", code: "OGN", color: "#b45309", models: [
+    { title: "O General ASGA / ASGG Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+  ]},
+  { name: "Panasonic", code: "PAN", color: "#1e3a8a", models: [
+    { title: "Panasonic Miraie Smart Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+  ]},
+  { name: "Whirlpool", code: "WHR", color: "#d97706", models: [
+    { title: "Whirlpool 3D Cool / Magicool Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+  ]},
+  { name: "Onida", code: "ONI", color: "#4338ca", models: [
+    { title: "Onida Inverter Split", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+  ]},
+  { name: "Toshiba", code: "TOS", color: "#dc2626", models: [
+    { title: "Toshiba Inverter Split", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+  ]},
+  { name: "Mitsubishi", code: "MIT", color: "#b91c1c", models: [
+    { title: "Mitsubishi Heavy / Electric Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+  ]},
+  { name: "IFB", code: "IFB", color: "#334155", models: [
+    { title: "IFB FastCool Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+  ]},
+  { name: "Other", code: "AC+", color: "#059669", models: [
+    { title: "Universal Protocol #1 (Midea Type)", sub: "Standard Pulse", cmd: "BUILTIN1" },
+    { title: "Universal Protocol #2 (Samsung Type)", sub: "Digital Pulse", cmd: "BUILTIN2" },
+    { title: "Universal Protocol #3 (LG Type)", sub: "LG Pulse", cmd: "BUILTIN3" }
+  ]}
+];
+
+// Model-Wise Error Code Database (Marathi + English)
+const ERROR_DB = {
+  "Voltas": [
+    { code: "E1 / 2-Blink", title: "Indoor–Outdoor Communication Error", fix: "S व N वायर, कम्युनिकेशन ऑप्टोकपलर आणि 24V/50V लूप तपासा." },
+    { code: "E2", title: "Indoor Room Temp Sensor Fault", fix: "इनडोअर रूम सेन्सर (10kΩ) किंवा जॅक तपासा." },
+    { code: "E3", title: "Indoor Coil Pipe Sensor Fault", fix: "इनडोअर कॉइल सेन्सर बदला." },
+    { code: "E5 / F1", title: "Outdoor Ambient / Coil Sensor Fault", fix: "आउटडोअर सेन्सर व सेन्सर व्होल्टेज (2.5V) तपासा." },
+    { code: "E6 / P4", title: "Outdoor DC Fan Motor / IPM Error", fix: "DC फॅन मोटरचा FG पल्स आणि IPM सप्लाय तपासा." },
+    { code: "F2 / P1", title: "Compressor Discharge Overheat / IPM Protection", fix: "डिस्चार्ज सेन्सर व कॉम्प्रेसर UVW तपासा." }
+  ],
+  "LG": [
+    { code: "CH05 / 5-Blink", title: "Indoor–Outdoor Communication Fault", fix: "S (Data) आणि N वायर व कम्युनिकेशन सर्किट तपासा." },
+    { code: "CH01 / CH02", title: "Indoor Room / Pipe Sensor Open-Short", fix: "इनडोअर सेन्सरची व्हॅल्यू तपासा." },
+    { code: "CH21 / 2-Blink", title: "DC Peak / IPM Overcurrent Fault", fix: "IPM आयसी शॉर्टिंग आणि UVW 6-LED तपासा." },
+    { code: "CH26", title: "DC Compressor Position Error", fix: "कॉम्प्रेसर वाइंडिंग आणि U, V, W कनेक्शन तपासा." },
+    { code: "CH41 / CH44", title: "Discharge / Outdoor Air Sensor Fault", fix: "आउटडोअर डिस्चार्ज किंवा एअर सेन्सर बदला." },
+    { code: "CH67", title: "Outdoor BLDC Fan Motor Lock Error", fix: "आउटडोअर फॅन मोटर आणि 15V/310V सप्लाय तपासा." }
+  ],
+  "Samsung": [
+    { code: "E101 / E102", title: "Communication Error (Indoor-Outdoor)", fix: "F1/F2 किंवा S-N कम्युनिकेशन लाईन व ट्रान्ससीव्हर IC तपासा." },
+    { code: "E121 / E122", title: "Indoor Room / Eva Sensor Error", fix: "इनडोअर सेन्सर (10kΩ) बदला." },
+    { code: "E461 / E464", title: "Compressor Startup / IPM Overcurrent", fix: "IPM आयसी व शंट रेझिस्टर तपासा." },
+    { code: "E468", title: "Current Sensor Fault", fix: "आउटडोअर PCB वरील करंट सेन्सर सर्किट तपासा." },
+    { code: "E458", title: "Outdoor Fan Motor Error", fix: "आउटडोअर फॅन मोटर आणि फीडबॅक पिन तपासा." }
+  ],
+  "Daikin": [
+    { code: "U4", title: "Indoor–Outdoor Transmission Error", fix: "कम्युनिकेशन वायर (3 नंबर) आणि ऑप्टोकपलर तपासा." },
+    { code: "U0", title: "Low Refrigerant Gas / Expansion Valve", fix: "गॅस प्रेशर आणि कॉइल सेन्सर तपासा." },
+    { code: "U2", title: "DC Link Over/Under Voltage", fix: "मेन कॅपॅसिटर (310V DC) आणि ब्रिज रेक्टिफायर तपासा." },
+    { code: "L5", title: "Output Overcurrent / IPM Fault", fix: "कॉम्प्रेसर शॉर्टिंग आणि IPM आयसी UVW चेक करा." },
+    { code: "E7", title: "Outdoor Fan Motor Fault", fix: "DC फॅन मोटर व ड्राइव्ह सर्किट तपासा." }
+  ],
+  "Blue Star": [
+    { code: "E1 / 2-Blink", title: "Communication Error", fix: "S-N कम्युनिकेशन सिग्नल आणि ऑप्टोकपलर तपासा." },
+    { code: "E4 / F3", title: "Outdoor Coil / Discharge Sensor Fault", fix: "आउटडोअर टेम्परेचर सेन्सर्स तपासा." },
+    { code: "P0 / P4", title: "IPM Module Protection", fix: "IPM आयसी आणि 15V सप्लाय तपासा." }
+  ],
+  "Lloyd": [
+    { code: "E1 / E6", title: "Communication Failure", fix: "इनडोअर-आउटडोअर S वायर आणि कम्युनिकेशन सप्लाय तपासा." },
+    { code: "F1 / F2", title: "Outdoor Sensor Fault", fix: "आउटडोअर कॉइल व डिस्चार्ज सेन्सर तपासा." },
+    { code: "P1 / P4", title: "Voltage / IPM Compressor Drive Error", fix: "IPM आउटपुट UVW 6-LED मीटरने तपासा." }
+  ]
+};
 
 window.onload = function() {
+  initBrands();
+  selectBrand("Voltas");
   autoDiscoverAndSync();
-  loadCloudModels();
   setInterval(autoDiscoverAndSync, 1500);
 };
 
+function switchTab(name) {
+  document.getElementById("tabSignals").style.display = (name === "Signals") ? "block" : "none";
+  document.getElementById("tabUvw").style.display = (name === "Uvw") ? "block" : "none";
+  document.getElementById("tabErrors").style.display = (name === "Errors") ? "block" : "none";
+  document.getElementById("navSignals").className = (name === "Signals") ? "nav-btn active" : "nav-btn";
+  document.getElementById("navUvw").className = (name === "Uvw") ? "nav-btn active" : "nav-btn";
+  document.getElementById("navErrors").className = (name === "Errors") ? "nav-btn active" : "nav-btn";
+  if (name === "Errors") {
+    document.getElementById("errBrandSelect").value = currentBrand;
+    renderErrorCodes();
+  }
+}
+
+function initBrands() {
+  const grid = document.getElementById("brandGrid");
+  const errSel = document.getElementById("errBrandSelect");
+  grid.innerHTML = "";
+  errSel.innerHTML = "";
+  BRANDS.forEach(b => {
+    const card = document.createElement("div");
+    card.className = "brand-card";
+    card.id = "bcard_" + b.name;
+    card.onclick = function() { selectBrand(b.name); };
+    card.innerHTML = `<div class="brand-badge" style="background:${b.color};">${b.code}</div><div class="brand-name">${b.name}</div>`;
+    grid.appendChild(card);
+
+    const opt = document.createElement("option");
+    opt.value = b.name;
+    opt.innerText = b.name + " Error Codes";
+    errSel.appendChild(opt);
+  });
+}
+
+function selectBrand(brandName) {
+  currentBrand = brandName;
+  document.querySelectorAll(".brand-card").forEach(el => el.classList.remove("active"));
+  const activeEl = document.getElementById("bcard_" + brandName);
+  if (activeEl) activeEl.classList.add("active");
+  document.getElementById("selectedBrandTag").innerText = brandName;
+  document.getElementById("modelHeaderTitle").innerText = "2. " + brandName + " Models & Signals";
+
+  const container = document.getElementById("modelSignalsContainer");
+  container.innerHTML = "";
+  const brandObj = BRANDS.find(x => x.name === brandName);
+  if (brandObj) {
+    brandObj.models.forEach(m => {
+      const div = document.createElement("div");
+      div.className = "model-card";
+      div.innerHTML = `<div class="model-meta"><h4>${m.title}</h4><span>${m.sub}</span></div><button class="run-btn" onclick="sendExactCmd('${m.cmd}')">▶ RUN</button>`;
+      container.appendChild(div);
+    });
+  }
+
+  // Load Saved Cloud Models for this Brand
+  fetch(FB_URL + "/models/" + encodeURIComponent(brandName) + ".json?t=" + Date.now())
+    .then(r => r.json())
+    .then(data => {
+      if (!data) return;
+      for (const modName in data) {
+        const pulses = data[modName];
+        const div = document.createElement("div");
+        div.className = "model-card";
+        div.style.borderColor = "#10b981";
+        div.innerHTML = `<div class="model-meta"><h4>⭐ ${modName}</h4><span>Saved Cloud Model</span></div>`;
+        const btn = document.createElement("button");
+        btn.className = "run-btn";
+        btn.innerText = "▶ SEND";
+        btn.onclick = function() { sendExactCmd("PLAY:" + pulses); };
+        div.appendChild(btn);
+        container.appendChild(div);
+      }
+    }).catch(() => {});
+}
+
+function renderErrorCodes() {
+  const brand = document.getElementById("errBrandSelect").value;
+  const q = document.getElementById("errSearchInput").value.toLowerCase();
+  const listDiv = document.getElementById("errorListContainer");
+  listDiv.innerHTML = "";
+  const list = ERROR_DB[brand] || ERROR_DB["Voltas"];
+  list.forEach(item => {
+    if (item.code.toLowerCase().indexOf(q) !== -1 || item.title.toLowerCase().indexOf(q) !== -1 || item.fix.toLowerCase().indexOf(q) !== -1) {
+      const d = document.createElement("div");
+      d.className = "err-item";
+      d.innerHTML = `<span class="err-code-tag">${brand} • ${item.code}</span><div class="err-desc">${item.title}</div><p class="err-fix">✅ उपाय: ${item.fix}</p>`;
+      listDiv.appendChild(d);
+    }
+  });
+}
+
 function forceRefresh() {
-  document.getElementById("pairStatus").innerText = "🔄 Refreshing...";
+  document.getElementById("pairStatus").innerText = "🔄 Refreshing App...";
   autoDiscoverAndSync();
-  loadCloudModels();
+  selectBrand(currentBrand);
   setTimeout(function() { window.location.reload(); }, 400);
 }
 
@@ -131,12 +491,22 @@ function autoDiscoverAndSync() {
       activeBoxId = foundId;
       const st = (allDevices[activeBoxId] && allDevices[activeBoxId].status) ? allDevices[activeBoxId].status : {};
       document.getElementById("pairStatus").innerText = (st.online ? "🟢 AUTO-CONNECTED: " : "🔴 BOX OFFLINE: ") + activeBoxId;
-      document.getElementById("u_p").className = st.up ? "led on" : "led";
-      document.getElementById("u_m").className = st.um ? "led on" : "led";
-      document.getElementById("v_p").className = st.vp ? "led on" : "led";
-      document.getElementById("v_m").className = st.vm ? "led on" : "led";
-      document.getElementById("w_p").className = st.wp ? "led on" : "led";
-      document.getElementById("w_m").className = st.wm ? "led on" : "led";
+      document.getElementById("u_p").className = st.up ? "led-dot p-up on" : "led-dot p-up";
+      document.getElementById("u_m").className = st.um ? "led-dot p-um on" : "led-dot p-um";
+      document.getElementById("v_p").className = st.vp ? "led-dot p-vp on" : "led-dot p-vp";
+      document.getElementById("v_m").className = st.vm ? "led-dot p-vm on" : "led-dot p-vm";
+      document.getElementById("w_p").className = st.wp ? "led-dot p-wp on" : "led-dot p-wp";
+      document.getElementById("w_m").className = st.wm ? "led-dot p-wm on" : "led-dot p-wm";
+      if (st.up && st.um && st.vp && st.vm && st.wp && st.wm) {
+        document.getElementById("uvwCenter").style.color = "#10b981";
+        document.getElementById("uvwCenter").innerText = "ALL 6 OK ✅\nIPM GOOD";
+      } else if (st.up || st.um || st.vp || st.vm || st.wp || st.wm) {
+        document.getElementById("uvwCenter").style.color = "#f59e0b";
+        document.getElementById("uvwCenter").innerText = "PULSE LOCKED\nCHECK LEDs";
+      } else {
+        document.getElementById("uvwCenter").style.color = "#38bdf8";
+        document.getElementById("uvwCenter").innerText = "WAITING FOR UVW...";
+      }
     });
 }
 
@@ -151,35 +521,7 @@ function sendExactCmd(cmdString) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   })
-  .then(() => { document.getElementById("pairStatus").innerText = "🟢 Running: " + cmdString; });
-}
-
-function loadCloudModels() {
-  const brand = document.getElementById("brandSelect").value;
-  const listDiv = document.getElementById("cloudModelList");
-  listDiv.innerHTML = "<p style='font-size:12px;color:#94a3b8;'>Loading...</p>";
-  fetch(FB_URL + "/models/" + encodeURIComponent(brand) + ".json?t=" + Date.now())
-    .then(r => r.json())
-    .then(data => {
-      listDiv.innerHTML = "";
-      if (!data) {
-        listDiv.innerHTML = "<p style='font-size:12px;color:#94a3b8;margin-bottom:0;'>No cloud models saved in " + brand + " yet.</p>";
-        return;
-      }
-      for (const modName in data) {
-        const pulses = data[modName];
-        const row = document.createElement("div");
-        row.className = "model-item";
-        const sp = document.createElement("span");
-        sp.innerText = modName;
-        const btn = document.createElement("button");
-        btn.innerText = "▶ SEND";
-        btn.onclick = function() { sendExactCmd("PLAY:" + pulses); };
-        row.appendChild(sp);
-        row.appendChild(btn);
-        listDiv.appendChild(row);
-      }
-    });
+  .then(() => { document.getElementById("pairStatus").innerText = "🟢 Running (" + currentBrand + "): " + cmdString; });
 }
 </script>
 </body>
