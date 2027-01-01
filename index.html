@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="mr">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,16 +32,13 @@
     margin-bottom: 10px;
   }
   .tge-logo-svg { width: 52px; height: 52px; flex-shrink: 0; }
-  .header-info h1 { margin: 0; font-size: 16px; color: #fff; letter-spacing: 0.4px; }
+  .header-info h1 { margin: 0; font-size: 16px; color: #fff; }
   .header-info p { margin: 2px 0 0; font-size: 11px; color: #bae6fd; }
 
   /* Connection Bar */
   .conn-card {
-    background: var(--card);
-    border: 1px solid var(--card-border);
-    border-radius: 12px;
-    padding: 10px;
-    margin-bottom: 10px;
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 12px; padding: 10px; margin-bottom: 10px;
   }
   .btn-row { display: flex; gap: 6px; }
   .top-action {
@@ -51,9 +48,6 @@
   .bg-green { background: var(--green); }
   .bg-slate { background: #334155; }
   .bg-amber { background: var(--amber); color: #000; }
-  .bg-red { background: var(--red); }
-  .bg-blue { background: #0284c7; }
-  
   .status-pill {
     margin-top: 8px; background: #020617; border: 1px solid #1e293b;
     padding: 7px 10px; border-radius: 8px; font-size: 12px;
@@ -71,9 +65,7 @@
   }
 
   /* 18 Brand Logo Grid */
-  .brand-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-  }
+  .brand-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .brand-card {
     background: #1e293b; border: 1.5px solid #334155; border-radius: 10px;
     padding: 8px 4px; text-align: center; cursor: pointer; transition: 0.15s;
@@ -82,10 +74,9 @@
     background: #0c4a6e; border-color: #38bdf8;
     box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
   }
-  .brand-badge {
-    width: 34px; height: 34px; border-radius: 50%; margin: 0 auto 5px;
+  .brand-logo-wrap {
+    width: 44px; height: 34px; margin: 0 auto 4px;
     display: flex; align-items: center; justify-content: center;
-    font-weight: 900; font-size: 12px; color: #fff; letter-spacing: 0.5px;
   }
   .brand-name { font-size: 11px; font-weight: bold; color: #f1f5f9; }
 
@@ -104,6 +95,16 @@
   .stop-big {
     width: 100%; padding: 12px; background: var(--red); color: #fff;
     border: none; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer;
+  }
+
+  /* Record & Save Box */
+  .input-box, .select-box {
+    width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155;
+    background: #020617; color: #fff; font-size: 13px; margin-bottom: 8px;
+  }
+  .save-comm-btn {
+    width: 100%; padding: 11px; background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: #fff; border: none; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer;
   }
 
   /* Circular UVW Meter */
@@ -135,10 +136,6 @@
   }
 
   /* Error Code Finder */
-  .search-input, .select-box {
-    width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155;
-    background: #020617; color: #fff; font-size: 13px; margin-bottom: 8px;
-  }
   .err-item {
     background: #020617; border-left: 4px solid var(--amber); border-radius: 8px;
     padding: 10px; margin-bottom: 8px; border-top: 1px solid #1e293b;
@@ -149,7 +146,7 @@
     font-weight: 900; padding: 2px 8px; border-radius: 5px; font-size: 12px; margin-bottom: 4px;
   }
   .err-desc { font-size: 13px; font-weight: bold; color: #fff; margin: 3px 0; }
-  .err-fix { font-size: 12px; color: #34d399; margin: 0; }
+  .err-fix { font-size: 12px; color: #34d399; margin: 0; line-height: 1.4; }
 
   /* Bottom Navigation */
   .bottom-nav {
@@ -198,22 +195,35 @@
   <div class="status-pill" id="pairStatus">🔍 Connecting to Box...</div>
 </div>
 
-<!-- TAB 1: BRAND & MODEL SIGNALS -->
+<!-- TAB 1: BRAND & MODEL SIGNALS + CHECK COMMUNICATION & SAVE -->
 <div id="tabSignals">
+  <!-- CHECK COMMUNICATION & SAVE PANEL -->
+  <div class="panel" style="border-color:#0284c7;">
+    <div class="panel-title">
+      <span>📡 Check Communication & Save (जांच और सेव)</span>
+    </div>
+    <select class="select-box" id="recBrandSelect"></select>
+    <input type="text" class="input-box" id="recModelInput" placeholder="Model No लिखें (उदा: Voltas 1.5T R32 / LG Dual)">
+    <button class="save-comm-btn" onclick="triggerCommCheckSave()">🔍 CHECK COMMUNICATION & SAVE</button>
+    <div id="commFeedback" style="font-size:12px;color:#fbbf24;margin-top:6px;text-align:center;font-weight:bold;"></div>
+  </div>
+
+  <!-- 18 BRANDS WITH VECTOR LOGOS -->
   <div class="panel">
     <div class="panel-title">
-      <span>1. Select AC Company (18 Brands)</span>
+      <span>1. Select AC Company (कंपनी चुनें)</span>
       <span id="selectedBrandTag" style="color:#34d399;font-size:12px;">Voltas</span>
     </div>
     <div class="brand-grid" id="brandGrid"></div>
   </div>
 
+  <!-- MODEL-WISE SIGNALS -->
   <div class="panel">
     <div class="panel-title">
       <span id="modelHeaderTitle">2. Voltas Models & Signals</span>
     </div>
     <div id="modelSignalsContainer"></div>
-    <button class="stop-big" onclick="sendExactCmd('STOP')">⏹ STOP ALL SIGNALS</button>
+    <button class="stop-big" onclick="sendExactCmd('STOP')">⏹ STOP ALL SIGNALS (सिग्नल बंद करें)</button>
   </div>
 </div>
 
@@ -221,7 +231,7 @@
 <div id="tabUvw" style="display:none;">
   <div class="panel">
     <div class="panel-title"><span>🔄 Permanent UVW 6-LED Analyzer</span></div>
-    <p style="font-size:12px;color:#94a3b8;margin:0 0 6px;">आउटडोअर PCB चे U, V, W पिन जोडा (१ सेकंदाचा पल्सही लॉक राहील):</p>
+    <p style="font-size:12px;color:#94a3b8;margin:0 0 6px;">आउटडोर PCB के U, V, W पिन जोड़ें (1 सेकंड का पल्स भी लॉक रहेगा):</p>
     <div class="uvw-dial">
       <div class="led-dot p-up" id="u_p">U+</div>
       <div class="led-dot p-vp" id="v_p">V+</div>
@@ -231,16 +241,16 @@
       <div class="led-dot p-wm" id="w_m">W-</div>
       <div class="dial-center" id="uvwCenter">WAITING FOR UVW...</div>
     </div>
-    <button class="stop-big" style="background:#d97706;" onclick="sendExactCmd('UVW_RESET')">🔄 RESET UVW LEDs</button>
+    <button class="stop-big" style="background:#d97706;" onclick="sendExactCmd('UVW_RESET')">🔄 RESET UVW LEDs (रिसेट करें)</button>
   </div>
 </div>
 
-<!-- TAB 3: MODEL-WISE AC ERROR CODES -->
+<!-- TAB 3: HINDI + ENGLISH AC ERROR CODES -->
 <div id="tabErrors" style="display:none;">
   <div class="panel">
-    <div class="panel-title"><span>🔍 AC Error Code & LED Blink Finder</span></div>
+    <div class="panel-title"><span>🔍 AC Error Code Finder (Hindi + English)</span></div>
     <select class="select-box" id="errBrandSelect" onchange="renderErrorCodes()"></select>
-    <input type="text" class="search-input" id="errSearchInput" onkeyup="renderErrorCodes()" placeholder="कोड किंवा ब्लिंक शोधा (उदा: E1, E6, CH05, 2 Blink, Sensor)...">
+    <input type="text" class="input-box" id="errSearchInput" onkeyup="renderErrorCodes()" placeholder="कोड या ब्लिंक खोजें (उदा: E1, E6, CH05, 2 Blink, Sensor)...">
     <div id="errorListContainer"></div>
   </div>
 </div>
@@ -264,110 +274,182 @@ const FB_URL = "https://" + FB_HOST + ".firebaseio.com";
 let activeBoxId = "";
 let currentBrand = "Voltas";
 
-// 18 Brands with Custom Colors, Short Badges & Built-In Model Protocols
+// Custom Brand Vector Logo SVGs + Built-in Models
 const BRANDS = [
-  { name: "Voltas", code: "VOL", color: "#0284c7", models: [
-    { title: "Voltas Inverter Split (R32 / R410A)", sub: "Built-In Protocol #1", cmd: "BUILTIN1" },
-    { title: "Voltas Adjustable / Maha-Adjustable", sub: "Midea-Core Protocol", cmd: "BUILTIN1" }
-  ]},
-  { name: "LG", code: "LG", color: "#dc2626", models: [
-    { title: "LG Inverter (1st Gen / Single Rotary)", sub: "Built-In Protocol #3", cmd: "BUILTIN3" },
-    { title: "LG Dual Inverter (R32 Series)", sub: "LG Standard Pulse", cmd: "BUILTIN3" }
-  ]},
-  { name: "Samsung", code: "SAM", color: "#1d4ed8", models: [
-    { title: "Samsung Digital Inverter (Split)", sub: "Built-In Protocol #2", cmd: "BUILTIN2" },
-    { title: "Samsung Convertible 5-in-1", sub: "Digital Pulse", cmd: "BUILTIN2" }
-  ]},
-  { name: "Daikin", code: "DAI", color: "#0369a1", models: [
-    { title: "Daikin FTKF / FTKM R32 Inverter", sub: "Standard Comm Loop", cmd: "BUILTIN1" }
-  ]},
-  { name: "Blue Star", code: "BLU", color: "#1e40af", models: [
-    { title: "Blue Star Inverter Split (R32)", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
-  ]},
-  { name: "Lloyd", code: "LLY", color: "#0f766e", models: [
-    { title: "Lloyd Heavy Duty Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
-  ]},
-  { name: "Carrier", code: "CAR", color: "#1d4ed8", models: [
-    { title: "Carrier Flexicool Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
-  ]},
-  { name: "Godrej", code: "GOD", color: "#be185d", models: [
-    { title: "Godrej 5-in-1 Convertible Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
-  ]},
-  { name: "Haier", code: "HAI", color: "#b91c1c", models: [
-    { title: "Haier Kinouchi / Triple Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
-  ]},
-  { name: "Hitachi", code: "HIT", color: "#991b1b", models: [
-    { title: "Hitachi Kashikoi / Yoshi Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
-  ]},
-  { name: "O General", code: "OGN", color: "#b45309", models: [
-    { title: "O General ASGA / ASGG Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
-  ]},
-  { name: "Panasonic", code: "PAN", color: "#1e3a8a", models: [
-    { title: "Panasonic Miraie Smart Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
-  ]},
-  { name: "Whirlpool", code: "WHR", color: "#d97706", models: [
-    { title: "Whirlpool 3D Cool / Magicool Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
-  ]},
-  { name: "Onida", code: "ONI", color: "#4338ca", models: [
-    { title: "Onida Inverter Split", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
-  ]},
-  { name: "Toshiba", code: "TOS", color: "#dc2626", models: [
-    { title: "Toshiba Inverter Split", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
-  ]},
-  { name: "Mitsubishi", code: "MIT", color: "#b91c1c", models: [
-    { title: "Mitsubishi Heavy / Electric Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
-  ]},
-  { name: "IFB", code: "IFB", color: "#334155", models: [
-    { title: "IFB FastCool Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
-  ]},
-  { name: "Other", code: "AC+", color: "#059669", models: [
-    { title: "Universal Protocol #1 (Midea Type)", sub: "Standard Pulse", cmd: "BUILTIN1" },
-    { title: "Universal Protocol #2 (Samsung Type)", sub: "Digital Pulse", cmd: "BUILTIN2" },
-    { title: "Universal Protocol #3 (LG Type)", sub: "LG Pulse", cmd: "BUILTIN3" }
-  ]}
+  {
+    name: "Voltas",
+    svg: `<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="8" fill="#005aab"/><path d="M16 10 L30 31 L44 10 H36 L30 20 L24 10 Z" fill="#fff"/></svg>`,
+    models: [
+      { title: "Voltas Inverter Split (R32 / R410A)", sub: "Built-In Protocol #1", cmd: "BUILTIN1" },
+      { title: "Voltas Adjustable / Maha-Adjustable", sub: "Midea-Core Protocol", cmd: "BUILTIN1" }
+    ]
+  },
+  {
+    name: "LG",
+    svg: `<svg viewBox="0 0 60 40"><circle cx="30" cy="20" r="17" fill="#a50034"/><path d="M30 8 A12 12 0 1 0 42 20 H32" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M29 13 V23 H34" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="24" cy="15" r="1.8" fill="#fff"/></svg>`,
+    models: [
+      { title: "LG Inverter (1st Gen / Single Rotary)", sub: "Built-In Protocol #3", cmd: "BUILTIN3" },
+      { title: "LG Dual Inverter (R32 Series)", sub: "LG Standard Pulse", cmd: "BUILTIN3" }
+    ]
+  },
+  {
+    name: "Samsung",
+    svg: `<svg viewBox="0 0 60 40"><ellipse cx="30" cy="20" rx="26" ry="14" transform="rotate(-10 30 20)" fill="#1428a0"/><text x="30" y="23" font-size="8" font-weight="bold" fill="#fff" text-anchor="middle">SAMSUNG</text></svg>`,
+    models: [
+      { title: "Samsung Digital Inverter (Split)", sub: "Built-In Protocol #2", cmd: "BUILTIN2" },
+      { title: "Samsung Convertible 5-in-1", sub: "Digital Pulse", cmd: "BUILTIN2" }
+    ]
+  },
+  {
+    name: "Daikin",
+    svg: `<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="8" fill="#0097e0"/><polygon points="14,10 30,20 14,30" fill="#fff"/><polygon points="30,10 18,20 30,30" fill="#bae6fd" opacity="0.8"/><text x="44" y="23" font-size="7" font-weight="bold" fill="#fff" text-anchor="middle">DAIKIN</text></svg>`,
+    models: [
+      { title: "Daikin FTKF / FTKM R32 Inverter", sub: "Standard Comm Loop", cmd: "BUILTIN1" }
+    ]
+  },
+  {
+    name: "Blue Star",
+    svg: `<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="8" fill="#004b93"/><polygon points="30,6 34,16 45,16 36,22 39,33 30,26 21,33 24,22 15,16 26,16" fill="#38bdf8"/></svg>`,
+    models: [
+      { title: "Blue Star Inverter Split (R32)", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+    ]
+  },
+  {
+    name: "Lloyd",
+    svg: `<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="8" fill="#0f766e"/><path d="M18 10 V28 H42" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`,
+    models: [
+      { title: "Lloyd Heavy Duty Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+    ]
+  },
+  {
+    name: "Carrier",
+    svg: `<svg viewBox="0 0 60 40"><ellipse cx="30" cy="20" rx="25" ry="14" fill="#00529b" stroke="#60a5fa" stroke-width="2"/><text x="30" y="23" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">Carrier</text></svg>`,
+    models: [
+      { title: "Carrier Flexicool Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+    ]
+  },
+  {
+    name: "Godrej",
+    svg: `<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="8" fill="#1e293b"/><path d="M36 14 A10 10 0 1 0 36 26 H30 V20 H37" fill="none" stroke="#ec4899" stroke-width="4" stroke-linecap="round"/><circle cx="42" cy="13" r="3" fill="#22c55e"/></svg>`,
+    models: [
+      { title: "Godrej 5-in-1 Convertible Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+    ]
+  },
+  {
+    name: "Haier",
+    svg: `<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="8" fill="#c8102e"/><text x="30" y="24" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">Haier</text></svg>`,
+    models: [
+      { title: "Haier Kinouchi / Triple Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+    ]
+  },
+  {
+    name: "Hitachi",
+    svg: `<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="8" fill="#b91c1c"/><circle cx="30" cy="20" r="13" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M25 13 V27 M35 13 V27 M25 20 H35" stroke="#fff" stroke-width="2.5"/></svg>`,
+    models: [
+      { title: "Hitachi Kashikoi / Yoshi Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+    ]
+  },
+  {
+    name: "O General",
+    svg: `<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="8" fill="#b45309"/><circle cx="20" cy="20" r="8" fill="none" stroke="#fff" stroke-width="3"/><text x="41" y="24" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">GEN</text></svg>`,
+    models: [
+      { title: "O General ASGA / ASGG Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+    ]
+  },
+  {
+    name: "Panasonic",
+    svg: `<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="8" fill="#0041c2"/><text x="30" y="23" font-size="8.5" font-weight="bold" fill="#fff" text-anchor="middle">Panasonic</text></svg>`,
+    models: [
+      { title: "Panasonic Miraie Smart Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+    ]
+  },
+  {
+    name: "Whirlpool",
+    svg: `<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="8" fill="#1e293b"/><ellipse cx="30" cy="20" rx="18" ry="9" transform="rotate(-20 30 20)" fill="none" stroke="#f59e0b" stroke-width="3"/><text x="30" y="23" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">W</text></svg>`,
+    models: [
+      { title: "Whirlpool 3D Cool / Magicool", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+    ]
+  },
+  {
+    name: "Onida",
+    svg: `<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="8" fill="#4338ca"/><polygon points="20,14 24,8 28,14" fill="#ef4444"/><polygon points="32,14 36,8 40,14" fill="#ef4444"/><text x="30" y="28" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">ONIDA</text></svg>`,
+    models: [
+      { title: "Onida Inverter Split", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+    ]
+  },
+  {
+    name: "Toshiba",
+    svg: `<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="8" fill="#dc2626"/><text x="30" y="23" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">TOSHIBA</text></svg>`,
+    models: [
+      { title: "Toshiba Inverter Split", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+    ]
+  },
+  {
+    name: "Mitsubishi",
+    svg: `<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="8" fill="#1e293b"/><polygon points="30,7 35,16 30,24 25,16" fill="#ef4444"/><polygon points="30,24 39,24 44,32 34,32" fill="#ef4444"/><polygon points="30,24 21,24 16,32 26,32" fill="#ef4444"/></svg>`,
+    models: [
+      { title: "Mitsubishi Heavy / Electric", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+    ]
+  },
+  {
+    name: "IFB",
+    svg: `<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="8" fill="#0284c7"/><text x="30" y="25" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">IFB</text></svg>`,
+    models: [
+      { title: "IFB FastCool Inverter", sub: "Built-In Protocol #1", cmd: "BUILTIN1" }
+    ]
+  },
+  {
+    name: "Other",
+    svg: `<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="8" fill="#059669"/><path d="M30 10 V30 M20 20 H40" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`,
+    models: [
+      { title: "Universal Protocol #1 (Midea Type)", sub: "Standard Pulse", cmd: "BUILTIN1" },
+      { title: "Universal Protocol #2 (Samsung Type)", sub: "Digital Pulse", cmd: "BUILTIN2" },
+      { title: "Universal Protocol #3 (LG Type)", sub: "LG Pulse", cmd: "BUILTIN3" }
+    ]
+  }
 ];
 
-// Model-Wise Error Code Database (Marathi + English)
+// Hindi + English Error Code Database
 const ERROR_DB = {
   "Voltas": [
-    { code: "E1 / 2-Blink", title: "Indoor–Outdoor Communication Error", fix: "S व N वायर, कम्युनिकेशन ऑप्टोकपलर आणि 24V/50V लूप तपासा." },
-    { code: "E2", title: "Indoor Room Temp Sensor Fault", fix: "इनडोअर रूम सेन्सर (10kΩ) किंवा जॅक तपासा." },
-    { code: "E3", title: "Indoor Coil Pipe Sensor Fault", fix: "इनडोअर कॉइल सेन्सर बदला." },
-    { code: "E5 / F1", title: "Outdoor Ambient / Coil Sensor Fault", fix: "आउटडोअर सेन्सर व सेन्सर व्होल्टेज (2.5V) तपासा." },
-    { code: "E6 / P4", title: "Outdoor DC Fan Motor / IPM Error", fix: "DC फॅन मोटरचा FG पल्स आणि IPM सप्लाय तपासा." },
-    { code: "F2 / P1", title: "Compressor Discharge Overheat / IPM Protection", fix: "डिस्चार्ज सेन्सर व कॉम्प्रेसर UVW तपासा." }
+    { code: "E1 / 2-Blink", title: "Indoor–Outdoor Communication Error (कम्युनिकेशन फॉल्ट)", fix: "S और N वायर, कम्युनिकेशन ऑप्टोकपलर, और 24V/50V लूप सप्लाई की जांच करें।" },
+    { code: "E2", title: "Indoor Room Temp Sensor Fault (रूम सेंसर खराब)", fix: "इनडोर रूम सेंसर (10kΩ) या उसका जैक बदलें।" },
+    { code: "E3", title: "Indoor Coil Pipe Sensor Fault (कॉइल सेंसर खराब)", fix: "इनडोर कॉइल सेंसर की वैल्यू चेक करें और नया लगाएं।" },
+    { code: "E5 / F1", title: "Outdoor Ambient / Coil Sensor Fault (आउटडोर सेंसर)", fix: "आउटडोर सेंसर और बोर्ड पर 2.5V सेंसर सप्लाई चेक करें।" },
+    { code: "E6 / P4", title: "Outdoor DC Fan Motor / IPM Error (फैन या IPM फॉल्ट)", fix: "DC फैन मोटर का FG फीडबैक पल्स और IPM 15V सप्लाई जांचें।" },
+    { code: "F2 / P1", title: "Compressor Discharge Overheat / IPM Protection", fix: "डिस्चार्ज सेंसर और कंप्रेसर UVW आउटपुट 6-LED से जांचें।" }
   ],
   "LG": [
-    { code: "CH05 / 5-Blink", title: "Indoor–Outdoor Communication Fault", fix: "S (Data) आणि N वायर व कम्युनिकेशन सर्किट तपासा." },
-    { code: "CH01 / CH02", title: "Indoor Room / Pipe Sensor Open-Short", fix: "इनडोअर सेन्सरची व्हॅल्यू तपासा." },
-    { code: "CH21 / 2-Blink", title: "DC Peak / IPM Overcurrent Fault", fix: "IPM आयसी शॉर्टिंग आणि UVW 6-LED तपासा." },
-    { code: "CH26", title: "DC Compressor Position Error", fix: "कॉम्प्रेसर वाइंडिंग आणि U, V, W कनेक्शन तपासा." },
-    { code: "CH41 / CH44", title: "Discharge / Outdoor Air Sensor Fault", fix: "आउटडोअर डिस्चार्ज किंवा एअर सेन्सर बदला." },
-    { code: "CH67", title: "Outdoor BLDC Fan Motor Lock Error", fix: "आउटडोअर फॅन मोटर आणि 15V/310V सप्लाय तपासा." }
+    { code: "CH05 / 5-Blink", title: "Indoor–Outdoor Communication Fault (कम्युनिकेशन एरर)", fix: "S (Data) और N वायर तथा कम्युनिकेशन ऑप्टोकपलर की जांच करें।" },
+    { code: "CH01 / CH02", title: "Indoor Room / Pipe Sensor Open-Short", fix: "इनडोर रूम या कॉइल सेंसर (10kΩ / 5kΩ) बदलें।" },
+    { code: "CH21 / 2-Blink", title: "DC Peak / IPM Overcurrent Fault (IPM शॉर्टिंग)", fix: "IPM IC शॉर्टिंग और UVW 6-LED मीटर से गेट ड्राइव चेक करें।" },
+    { code: "CH26", title: "DC Compressor Position Error (कंप्रेसर स्टार्ट फॉल्ट)", fix: "कंप्रेसर वाइंडिंग (U,V,W) और IPM बूटस्ट्रैप कैपेसिटर जांचें।" },
+    { code: "CH41 / CH44", title: "Discharge / Outdoor Air Sensor Fault", fix: "आउटडोर डिस्चार्ज सेंसर या एम्बिएंट सेंसर बदलें।" },
+    { code: "CH67", title: "Outdoor BLDC Fan Motor Lock Error", fix: "आउटडोर BLDC फैन मोटर और 310V/15V सप्लाई चेक करें।" }
   ],
   "Samsung": [
-    { code: "E101 / E102", title: "Communication Error (Indoor-Outdoor)", fix: "F1/F2 किंवा S-N कम्युनिकेशन लाईन व ट्रान्ससीव्हर IC तपासा." },
-    { code: "E121 / E122", title: "Indoor Room / Eva Sensor Error", fix: "इनडोअर सेन्सर (10kΩ) बदला." },
-    { code: "E461 / E464", title: "Compressor Startup / IPM Overcurrent", fix: "IPM आयसी व शंट रेझिस्टर तपासा." },
-    { code: "E468", title: "Current Sensor Fault", fix: "आउटडोअर PCB वरील करंट सेन्सर सर्किट तपासा." },
-    { code: "E458", title: "Outdoor Fan Motor Error", fix: "आउटडोअर फॅन मोटर आणि फीडबॅक पिन तपासा." }
+    { code: "E101 / E102", title: "Communication Error (इनडोर-आउटडोर संवाद बंद)", fix: "F1/F2 या S-N कम्युनिकेशन लाइन और ट्रांसीवर IC की जांच करें।" },
+    { code: "E121 / E122", title: "Indoor Room / Eva Sensor Error", fix: "इनडोर सेंसर (10kΩ) बदलें।" },
+    { code: "E461 / E464", title: "Compressor Startup / IPM Overcurrent", fix: "IPM IC और शंट रेजिस्टर की जांच करें।" },
+    { code: "E468", title: "Current Sensor Fault (करंट सेंसर खराब)", fix: "आउटडोर PCB पर करंट सेंसर सर्किट और रेजिस्टर चेक करें।" },
+    { code: "E458", title: "Outdoor Fan Motor Error (आउटडोर फैन फॉल्ट)", fix: "आउटडोर फैन मोटर और FG फीडबैक पिन जांचें।" }
   ],
   "Daikin": [
-    { code: "U4", title: "Indoor–Outdoor Transmission Error", fix: "कम्युनिकेशन वायर (3 नंबर) आणि ऑप्टोकपलर तपासा." },
-    { code: "U0", title: "Low Refrigerant Gas / Expansion Valve", fix: "गॅस प्रेशर आणि कॉइल सेन्सर तपासा." },
-    { code: "U2", title: "DC Link Over/Under Voltage", fix: "मेन कॅपॅसिटर (310V DC) आणि ब्रिज रेक्टिफायर तपासा." },
-    { code: "L5", title: "Output Overcurrent / IPM Fault", fix: "कॉम्प्रेसर शॉर्टिंग आणि IPM आयसी UVW चेक करा." },
-    { code: "E7", title: "Outdoor Fan Motor Fault", fix: "DC फॅन मोटर व ड्राइव्ह सर्किट तपासा." }
+    { code: "U4", title: "Indoor–Outdoor Transmission Error (कम्युनिकेशन फॉल्ट)", fix: "कम्युनिकेशन वायर (3 नंबर) और ऑप्टोकपलर सर्किट जांचें।" },
+    { code: "U0", title: "Low Refrigerant Gas / Expansion Valve", fix: "AC में गैस प्रेशर और कॉइल सेंसर की जांच करें।" },
+    { code: "U2", title: "DC Link Over/Under Voltage", fix: "मेन कैपेसिटर (310V DC) और ब्रिज रेक्टिफायर चेक करें।" },
+    { code: "L5", title: "Output Overcurrent / IPM Fault", fix: "कंप्रेसर वाइंडिंग और IPM IC को UVW 6-LED से चेक करें।" },
+    { code: "E7", title: "Outdoor Fan Motor Fault", fix: "DC फैन मोटर और ड्राइव सर्किट की जांच करें।" }
   ],
   "Blue Star": [
-    { code: "E1 / 2-Blink", title: "Communication Error", fix: "S-N कम्युनिकेशन सिग्नल आणि ऑप्टोकपलर तपासा." },
-    { code: "E4 / F3", title: "Outdoor Coil / Discharge Sensor Fault", fix: "आउटडोअर टेम्परेचर सेन्सर्स तपासा." },
-    { code: "P0 / P4", title: "IPM Module Protection", fix: "IPM आयसी आणि 15V सप्लाय तपासा." }
+    { code: "E1 / 2-Blink", title: "Communication Error (कम्युनिकेशन एरर)", fix: "S-N कम्युनिकेशन सिग्नल और ऑप्टोकपलर की जांच करें।" },
+    { code: "E4 / F3", title: "Outdoor Coil / Discharge Sensor Fault", fix: "आउटडोर तापमान सेंसर बदलें।" },
+    { code: "P0 / P4", title: "IPM Module Protection", fix: "IPM IC और 15V सप्लाई की जांच करें।" }
   ],
   "Lloyd": [
-    { code: "E1 / E6", title: "Communication Failure", fix: "इनडोअर-आउटडोअर S वायर आणि कम्युनिकेशन सप्लाय तपासा." },
-    { code: "F1 / F2", title: "Outdoor Sensor Fault", fix: "आउटडोअर कॉइल व डिस्चार्ज सेन्सर तपासा." },
-    { code: "P1 / P4", title: "Voltage / IPM Compressor Drive Error", fix: "IPM आउटपुट UVW 6-LED मीटरने तपासा." }
+    { code: "E1 / E6", title: "Communication Failure (कम्युनिकेशन बंद)", fix: "इनडोर-आउटडोर S वायर और कम्युनिकेशन सप्लाई चेक करें।" },
+    { code: "F1 / F2", title: "Outdoor Sensor Fault", fix: "आउटडोर कॉइल और डिस्चार्ज सेंसर जांचें।" },
+    { code: "P1 / P4", title: "Voltage / IPM Compressor Drive Error", fix: "IPM आउटपुट को UVW 6-LED मीटर से जांचें।" }
   ]
 };
 
@@ -394,20 +476,27 @@ function switchTab(name) {
 function initBrands() {
   const grid = document.getElementById("brandGrid");
   const errSel = document.getElementById("errBrandSelect");
+  const recSel = document.getElementById("recBrandSelect");
   grid.innerHTML = "";
   errSel.innerHTML = "";
+  recSel.innerHTML = "";
   BRANDS.forEach(b => {
     const card = document.createElement("div");
     card.className = "brand-card";
     card.id = "bcard_" + b.name;
     card.onclick = function() { selectBrand(b.name); };
-    card.innerHTML = `<div class="brand-badge" style="background:${b.color};">${b.code}</div><div class="brand-name">${b.name}</div>`;
+    card.innerHTML = `<div class="brand-logo-wrap">${b.svg}</div><div class="brand-name">${b.name}</div>`;
     grid.appendChild(card);
 
-    const opt = document.createElement("option");
-    opt.value = b.name;
-    opt.innerText = b.name + " Error Codes";
-    errSel.appendChild(opt);
+    const opt1 = document.createElement("option");
+    opt1.value = b.name;
+    opt1.innerText = b.name + " Error Codes (Hindi + English)";
+    errSel.appendChild(opt1);
+
+    const opt2 = document.createElement("option");
+    opt2.value = b.name;
+    opt2.innerText = "Brand: " + b.name;
+    recSel.appendChild(opt2);
   });
 }
 
@@ -418,6 +507,7 @@ function selectBrand(brandName) {
   if (activeEl) activeEl.classList.add("active");
   document.getElementById("selectedBrandTag").innerText = brandName;
   document.getElementById("modelHeaderTitle").innerText = "2. " + brandName + " Models & Signals";
+  document.getElementById("recBrandSelect").value = brandName;
 
   const container = document.getElementById("modelSignalsContainer");
   container.innerHTML = "";
@@ -431,7 +521,7 @@ function selectBrand(brandName) {
     });
   }
 
-  // Load Saved Cloud Models for this Brand
+  // Load Saved Cloud Models
   fetch(FB_URL + "/models/" + encodeURIComponent(brandName) + ".json?t=" + Date.now())
     .then(r => r.json())
     .then(data => {
@@ -450,6 +540,50 @@ function selectBrand(brandName) {
         container.appendChild(div);
       }
     }).catch(() => {});
+}
+
+function triggerCommCheckSave() {
+  const brand = document.getElementById("recBrandSelect").value;
+  const mod = document.getElementById("recModelInput").value.trim().replace(/[.#$/\[\]]/g, "_");
+  const fbBox = document.getElementById("commFeedback");
+  if (!mod) {
+    alert("कृपया पहले Model No लिखें (उदा: Voltas 1.5T R32)!");
+    return;
+  }
+  fbBox.style.color = "#fbbf24";
+  fbBox.innerText = "⏳ Checking Indoor & Outdoor Communication... (Offline मोड में चिप सेव होती है)";
+  if (activeBoxId) {
+    sendExactCmd("CHECK_COMM:" + brand + ":" + mod);
+  }
+  // If user is on local Wi-Fi AP, also trigger local endpoint directly
+  fetch("http://192.168.4")
+    .then(r => r.text())
+    .then(t => {
+      if (t.indexOf("OK:") === 0) {
+        const pulses = t.substring(3);
+        fetch(FB_URL + "/models/" + encodeURIComponent(brand) + "/" + encodeURIComponent(mod) + ".json", {
+          method: "PUT",
+          body: JSON.stringify(pulses)
+        }).then(() => {
+          fbBox.style.color = "#34d399";
+          fbBox.innerText = "✅ Communication OK & Saved in Cloud (" + brand + " - " + mod + ")!";
+          document.getElementById("recModelInput").value = "";
+          selectBrand(brand);
+        });
+      } else if (t === "INDOOR_ONLY") {
+        fbBox.style.color = "#f87171";
+        fbBox.innerText = "⚠️ INDOOR SIGNAL OK, OUTDOOR REPLY MISSING (आउटडोर PCB खराब है)";
+      } else if (t === "OUTDOOR_ONLY") {
+        fbBox.style.color = "#f87171";
+        fbBox.innerText = "⚠️ OUTDOOR SIGNAL OK, INDOOR SIGNAL MISSING (इनडोर PCB खराब है)";
+      } else {
+        fbBox.style.color = "#f87171";
+        fbBox.innerText = "❌ NO COMMUNICATION SIGNAL (S और N वायर जांचें)";
+      }
+    }).catch(() => {
+      fbBox.style.color = "#38bdf8";
+      fbBox.innerText = "ℹ️ सिग्नल रिकॉर्ड व चिप में सेव करने के लिए Offline मोड (192.168.4.1) में 'CHECK COMMUNICATION & SAVE' दबाएं!";
+    });
 }
 
 function renderErrorCodes() {
@@ -512,7 +646,7 @@ function autoDiscoverAndSync() {
 
 function sendExactCmd(cmdString) {
   if (!activeBoxId) {
-    alert("कृपया आधी मोबाईल Hotspot आणि बॉक्स चालू करा!");
+    alert("कृपया पहले मोबाइल Hotspot और बॉक्स चालू करें!");
     return;
   }
   const payload = { cmd: cmdString, ts: Date.now() };
